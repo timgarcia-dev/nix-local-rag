@@ -29,3 +29,15 @@ ollama pull nomic-embed-text
 uv run rag.py index ./notes
 uv run rag.py ask "What are my NixOS setup steps?"
 ```
+
+## Troubleshooting on NixOS
+
+Pre-compiled Python wheels (such as `numpy` and `chromadb` installed via `uv`) dynamically link against `libstdc++.so.6`, which does not exist in a standard `/lib` path on NixOS.
+
+This repository solves that cleanly inside `flake.nix` without global system workarounds by exposing `pkgs.stdenv.cc.cc.lib` to the development shell:
+
+```nix
+env.LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
+  pkgs.stdenv.cc.cc.lib
+];
+```
